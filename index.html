@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>For Nataly ❤️</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      transition: background 0.5s ease;
+      overflow: hidden;
+    }
+
+    body.yes-mode {
+      background: #ffe4f3;
+    }
+
+    /* ========== ENVELOPE INTRO SCREEN ========== */
+
+    #envelopeScreen {
+      position: fixed;
+      inset: 0;
+      background: #fff5f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 20;
+      transition: opacity 0.6s ease;
+    }
+
+    #envelopeScreen.fade-out {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .envelope {
+      position: relative;
+      width: 350px;
+      height: 240px;
+      cursor: pointer;
+      perspective: 1500px;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope:hover {
+      transform: translateY(-5px);
+    }
+
+    .envelope-shadow {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: rgba(0,0,0,0.15);
+      transform: translateY(15px) scale(0.95);
+      filter: blur(12px);
+      z-index: 0;
+    }
+
+    .envelope-body {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #6b0f1a 0%, #4a0812 100%);
+      border-radius: 12px;
+      box-shadow: inset 0 0 40px rgba(0,0,0,0.4);
+      z-index: 2;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    /* Inner Paper */
+    .envelope-paper {
+      position: absolute;
+      top: 10px;
+      left: 5%;
+      width: 90%;
+      height: 90%;
+      background: #fff;
+      border-radius: 8px;
+      z-index: 1;
+      transition: transform 0.8s ease;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .envelope.open .envelope-paper {
+      transform: translateY(-100px);
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #8b1524 0%, #6b0f1a 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 60%);
+      transform-origin: top;
+      transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .envelope.open .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-front {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .envelope-front::before {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, rgba(0,0,0,0.1) 50%, transparent 50.5%),
+                  linear-gradient(-45deg, rgba(0,0,0,0.1) 50%, transparent 50.5%);
+      background-size: 100% 100%;
+      clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+      background-color: #5c0b16;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .envelope-seal {
+      position: absolute;
+      top: 55%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffd700 0%, #b8860b 70%, #8b6508 100%);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5), 
+                  inset 0 2px 4px rgba(255,255,255,0.3),
+                  inset 0 -2px 4px rgba(0,0,0,0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      transition: transform 0.5s ease, opacity 0.5s ease;
+      cursor: pointer;
+    }
+
+    .envelope-seal::before {
+      content: "N";
+      color: #5c0b16;
+      font-weight: 900;
+      font-size: 1.8rem;
+      font-family: 'Playfair Display', serif;
+      text-shadow: 1px 1px 1px rgba(255,255,255,0.2);
+    }
+
+    .envelope.open .envelope-seal {
+      transform: translate(-50%, -150%) scale(0);
+      opacity: 0;
+    }
+
+    .envelope-hint {
+      position: absolute;
+      bottom: -50px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 1rem;
+      color: #6b0f1a;
+      font-weight: 500;
+      letter-spacing: 1px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* Signature on envelope */
+    .envelope-signature {
+      position: fixed;
+      bottom: 20px;
+      right: 24px;
+      font-family: "Calisto MT", "Times New Roman", serif;
+      font-size: 18px;
+      color: #800020; /* Burgundy */
+      font-style: italic;
+      font-weight: bold;
+      opacity: 0.85;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* ========== FIRST PAGE CARD (QUESTION) ========== */
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 24px;
+      padding: 40px 32px;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+      border: 1px solid rgba(179, 18, 55, 0.1);
+      z-index: 10;
+    }
+
+    .for-nataly {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: #b31237;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      color: #b31237;
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      margin-bottom: 30px;
+      color: #555;
+      font-size: 1.1rem;
+    }
+
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      padding: 12px 30px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    #yesBtn { 
+      background: #b31237; 
+      color: #fff;
+    }
+    
+    #yesBtn:hover {
+      background: #d41545;
+      box-shadow: 0 6px 15px rgba(179, 18, 55, 0.3);
+    }
+
+    #noBtn { 
+      background: #f0f0f0; 
+      color: #333; 
+    }
+
+    /* OVERLAYS */
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50; /* above card */
+    }
+
+    #noOverlay { background: rgba(0,0,0,0.45); }
+    #yesOverlay { background: transparent; }
+
+    /* TEXT BOX INSIDE OVERLAYS */
+
+    .text-box {
+      background: #ffffff;
+      border-radius: 24px;
+      padding: 36px 48px;
+      max-width: 420px;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.25);
+      z-index: 3;
+    }
+
+    .yes-message {
+      font-size: 1.45rem;
+      color: #b31237;
+      margin-bottom: 12px;
+    }
+
+    .final-message {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #b31237;
+    }
+
+    /* MEDIA LAYER (GIFs / STICKERS) */
+
+    .media-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .yes-media {
+      position: absolute;
+      max-width: 90px;
+      border-radius: 12px;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: opacity 0.4s ease, transform 0.4s ease;
+      --move: translate(0,0);
+    }
+
+    .yes-media.show {
+      opacity: 1;
+      transform: var(--move) scale(1);
+    }
+
+    /* HEARTS */
+
+    .heart-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -40px;
+      color: #ff2f6d;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      10% { opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+    }
+
+    /* CONFETTI – TOP SIDES, WIDE SPREAD */
+
+    .confetti {
+      position: fixed;
+      width: 8px;
+      height: 14px;
+      opacity: 1;
+      z-index: 4;
+      top: -10px;
+      animation: confettiFall ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% {
+        transform: translate3d(0,0,0) rotate(0deg);
+      }
+      100% {
+        transform: translate3d(var(--x), 120vh, 0) rotate(720deg);
+      }
+    }
+
+    /* POSITIONS FOR GIFS / STICKERS */
+
+    .m1  { top: 8%;  left: 20%; }
+    .m2  { top: 8%;  right: 20%; }
+    .m3  { top: 14%; left: 8%; }
+    .m4  { top: 14%; right: 8%; }
+
+    .m5  { top: 26%; left: 10%; }
+    .m6  { top: 26%; right: 10%; }
+    .m7  { top: 32%; left: 4%; }
+    .m8  { top: 58%; right: 14%; }
+
+    .m9  { top: 46%; left: 3%; }
+    .m10 { top: 46%; right: 3%; }
+
+    .m11 { top: 58%; left: 8%; }
+    .m12 { top: 58%; right: 22%; }
+
+    .m13 { bottom: 30%; left: 1%; }
+    .m14 { top: 32%; right: 4%; }
+
+    .m15 { bottom: 22%; left: 22%; }
+    .m16 { bottom: 22%; right: 22%; }
+
+    .m17 { bottom: 12%; left: 14%; }
+
+    .m18 {
+      bottom: 12%;
+      right: 14%;
+      --move: translateX(-100%);
+    }
+
+    .m19 {
+      bottom: 18%;
+      right: 4%;
+      max-width: 180px;
+      --move: translateY(50%);
+    }
+
+    .m20 { bottom: 6%; left: 4%; }
+
+    .m21 { top: 40%; left: 18%; }
+    .m22 { top: 40%; right: 18%; }
+    .m23 { bottom: 6%; left: 26%; }
+    .m24 { bottom: 6%; right: 26%; }
+
+    @media (max-width: 700px) {
+      .yes-media { max-width: 70px; }
+      .m3,.m4,.m7,.m8,.m19,.m20 { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ENVELOPE INTRO -->
+<div id="envelopeScreen">
+  <div class="envelope" id="envelope">
+    <div class="envelope-shadow"></div>
+    <div class="envelope-body"></div>
+    <div class="envelope-paper"></div>
+    <div class="envelope-flap"></div>
+    <div class="envelope-front"></div>
+    <div class="envelope-seal"></div>
+    <div class="envelope-hint">TAP TO OPEN 💌</div>
+  </div>
+  <div class="envelope-signature">~Qais Alfar</div>
+</div>
+
+<!-- FIRST PAGE QUESTION CARD (HIDDEN INITIALLY) -->
+<div class="card" id="questionCard" style="display:none;">
+  <div class="for-nataly">For Nataly</div>
+  <h1>Will you be my Valentine?</h1>
+  <p class="subtitle">Choose wisely 😏</p>
+  <div class="buttons">
+    <button id="yesBtn">Yes</button>
+    <button id="noBtn">No</button>
+  </div>
+</div>
+
+<!-- NO OVERLAY (bideesh) -->
+<div class="overlay" id="noOverlay" style="display:none;">
+  <div class="text-box">
+    <video src="images/bideesh.mp4" autoplay loop muted playsinline style="max-width:220px;border-radius:12px;"></video>
+    <br><br>
+    <button id="tryAgainBtn">Try again</button>
+  </div>
+</div>
+
+<!-- YES OVERLAY -->
+<div class="overlay" id="yesOverlay" style="display:none;">
+  <!-- floating hearts behind everything -->
+  <div class="heart-layer" id="heartLayer"></div>
+
+  <!-- all gifs / stickers -->
+  <div class="media-layer">
+    <video class="yes-media m1"  src="images/yes.mp4" muted loop playsinline></video>
+    <video class="yes-media m2"  src="images/yes2.mp4" muted loop playsinline></video>
+    <img   class="yes-media m3"  src="images/dancingcat.webp">
+    <img   class="yes-media m4"  src="images/kissingcat.webp">
+
+    <video class="yes-media m5"  src="images/bear.mp4" muted loop playsinline></video>
+    <video class="yes-media m6"  src="images/butterflies.mp4" muted loop playsinline></video>
+    <img   class="yes-media m7"  src="images/angrynat.webp">
+    <img   class="yes-media m8"  src="images/nat.webp">
+
+    <video class="yes-media m9"  src="images/cow.mp4" muted loop playsinline></video>
+    <video class="yes-media m10" src="images/cows.mp4" muted loop playsinline></video>
+    <img   class="yes-media m11" src="images/smallnat.webp">
+    <img   class="yes-media m12" src="images/littleq.webp">
+
+    <img   class="yes-media m13" src="images/littleq2.webp">
+    <img   class="yes-media m14" src="images/simpsons.webp">
+    <img   class="yes-media m15" src="images/shots.gif">
+    <img   class="yes-media m16" src="images/shots2.webp">
+
+    <img   class="yes-media m17" src="images/shots3.webp">
+    <img   class="yes-media m18" src="images/waterq.webp">
+    <video class="yes-media m19" src="images/flowers.mp4" muted loop playsinline></video>
+    <video class="yes-media m20" src="images/flowers2.mp4" muted loop playsinline></video>
+
+    <video class="yes-media m21" src="images/spincat.mp4" muted loop playsinline></video>
+    <video class="yes-media m22" src="images/spincat2.mp4" muted loop playsinline></video>
+    <video class="yes-media m23" src="images/sunflower.mp4" muted loop playsinline></video>
+    <video class="yes-media m24" src="images/sunflower2.mp4" muted loop playsinline></video>
+  </div>
+
+  <!-- text box -->
+  <div class="text-box">
+    <p class="yes-message">You just made my Valentine’s Day perfect</p>
+    <p class="final-message">
+      Im a lucky Man to be spending valentines with such a Beautiful Woman ❤️
+    </p>
+  </div>
+</div>
+
+<!-- SOUNDS -->
+<audio id="popSound"   src="sounds/pop.mp3"   preload="auto"></audio>
+<audio id="fizzSound"  src="sounds/fizz.mp3"  preload="auto"></audio>
+<audio id="cheerSound" src="sounds/cheer.mp3" preload="auto"></audio>
+<audio id="noSound"    src="sounds/balash.mp3" preload="auto"></audio>
+
+<script>
+  const envelopeScreen = document.getElementById("envelopeScreen");
+  const envelope       = document.getElementById("envelope");
+  const questionCard   = document.getElementById("questionCard");
+
+  const yesBtn        = document.getElementById("yesBtn");
+  const noBtn         = document.getElementById("noBtn");
+  const noOverlay     = document.getElementById("noOverlay");
+  const tryAgainBtn   = document.getElementById("tryAgainBtn");
+  const yesOverlay    = document.getElementById("yesOverlay");
+  const heartLayer    = document.getElementById("heartLayer");
+
+  const popSound   = document.getElementById("popSound");
+  const fizzSound  = document.getElementById("fizzSound");
+  const cheerSound = document.getElementById("cheerSound");
+  const noSound    = document.getElementById("noSound");
+
+  let noCount = 0;
+  let heartsStarted = false;
+
+  /* ENVELOPE CLICK → OPEN + FADE + SHOW QUESTION */
+
+  envelope.addEventListener("click", () => {
+    // animate flap
+    envelope.classList.add("open");
+
+    // after flap animation, fade out whole screen
+    setTimeout(() => {
+      envelopeScreen.classList.add("fade-out");
+    }, 500);
+
+    // then hide envelope and show question card
+    setTimeout(() => {
+      envelopeScreen.style.display = "none";
+      questionCard.style.display = "block";
+    }, 1100);
+  });
+
+  // NO BUTTON: grow Yes + sound + show bideesh
+  noBtn.onclick = () => {
+    noCount++;
+    yesBtn.style.transform = `scale(${1 + noCount * 0.25})`;
+
+    // play "balash" sound in sync with showing gif
+    noSound.currentTime = 0;
+    noSound.volume = 0.8;
+    noSound.play().catch(() => {});
+
+    noOverlay.style.display = "flex";
+  };
+
+  tryAgainBtn.onclick = () => {
+    noOverlay.style.display = "none";
+  };
+
+  // HEARTS: continuous after they start
+  function startHearts() {
+    if (heartsStarted) return;
+    heartsStarted = true;
+
+    setInterval(() => {
+      const heart = document.createElement("div");
+      heart.className = "heart";
+      heart.textContent = "❤";
+      heart.style.left = Math.random() * 100 + "%";
+      heart.style.fontSize = 18 + Math.random() * 22 + "px";
+      heart.style.animationDuration = 5 + Math.random() * 4 + "s";
+      heartLayer.appendChild(heart);
+      setTimeout(() => heart.remove(), 9000);
+    }, 260);
+  }
+
+  // CONFETTI: from top sides, wide spread
+  function confettiBurst() {
+    const colors = [
+      "#ff005d",
+      "#ffcc00",
+      "#00e5ff",
+      "#7cff00",
+      "#9d4edd",
+      "#ff6d00"
+    ];
+
+    const total = 160;
+
+    for (let i = 0; i < total; i++) {
+      const c = document.createElement("div");
+      c.className = "confetti";
+      c.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+      const fromLeft = Math.random() < 0.5;
+      c.style.left = fromLeft ? "-10px" : "100%";
+
+      const spread = (fromLeft ? 1 : -1) * (350 + Math.random() * 450);
+      c.style.setProperty("--x", spread + "px");
+
+      c.style.animationDuration = (2 + Math.random()) + "s";
+
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3000);
+    }
+  }
+
+  // YES BUTTON: sound sequence + visuals
+  yesBtn.onclick = () => {
+    document.body.classList.add("yes-mode");
+    questionCard.style.display = "none";
+    yesOverlay.style.display = "flex";
+
+    /* CONFETTI + POP TOGETHER */
+    confettiBurst();
+    popSound.currentTime = 0;
+    popSound.volume = 0.8;
+    popSound.play().catch(()=>{});
+
+    /* CHAMPAGNE FIZZ */
+    setTimeout(() => {
+      fizzSound.currentTime = 0;
+      fizzSound.volume = 0.5;
+      fizzSound.play().catch(()=>{});
+    }, 350);
+
+    /* CHEERING */
+    setTimeout(() => {
+      cheerSound.currentTime = 0;
+      cheerSound.volume = 0.6;
+      cheerSound.play().catch(()=>{});
+    }, 1200);
+
+    /* HEARTS */
+    setTimeout(startHearts, 600);
+
+    /* MEDIA (GIFs / stickers) */
+    const media = yesOverlay.querySelectorAll(".yes-media");
+    media.forEach((el, i) => {
+      setTimeout(() => {
+        el.classList.add("show");
+        if (el.tagName === "VIDEO") el.play().catch(()=>{});
+      }, i * 200);
+    });
+  };
+</script>
+
+</body>
+</html>
